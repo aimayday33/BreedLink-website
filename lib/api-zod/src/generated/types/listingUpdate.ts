@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Dog Breeder Listings API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export interface ListingUpdate {
@@ -11,12 +11,14 @@ export interface ListingUpdate {
   contactEmail?: string;
   contactPhone?: string;
   breed?: string;
-  color?: string;
-  ageMonths?: number;
+  colors?: string[];
+  ageValue?: number;
+  ageUnit?: string;
   sex?: string;
   price?: number;
   city?: string;
   state?: string;
+  zip?: string;
   listingType?: string;
   bio?: string;
   photoUrl?: string;
@@ -25,4 +27,13 @@ export interface ListingUpdate {
   traits?: string;
   registration?: string;
   pupBackAccepted?: boolean;
+  pupBackCashRequired?: boolean;
+  pupBackCashAmount?: number;
+  pupBackPickOfLitter?: string;
+  pupBackTerms?: string;
+  showEmail?: boolean;
+  showPhone?: boolean;
+  showCity?: boolean;
+  showState?: boolean;
+  showZip?: boolean;
 }

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Dog Breeder Listings API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type GetListingsParams = {
@@ -12,9 +12,13 @@ location?: string;
 listingType?: string;
 minAge?: number;
 maxAge?: number;
+ageUnit?: string;
 minPrice?: number;
 maxPrice?: number;
-color?: string;
+/**
+ * Comma-separated list of color/marking values to filter by
+ */
+colors?: string;
 sex?: string;
 size?: string;
 weight?: string;

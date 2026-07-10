@@ -10,6 +10,18 @@ import {
 
 const router = Router();
 
+/** Convert comma-separated colors string to array */
+function parseColors(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+/** Convert colors array to comma-separated string for DB storage */
+function serializeColors(arr: string[] | undefined | null): string {
+  if (!arr || arr.length === 0) return "";
+  return arr.join(",");
+}
+
 function formatListing(listing: any, favoritedIds: Set<number>) {
   return {
     id: listing.id,
@@ -18,12 +30,14 @@ function formatListing(listing: any, favoritedIds: Set<number>) {
     contactEmail: listing.contactEmail,
     contactPhone: listing.contactPhone ?? null,
     breed: listing.breed,
-    color: listing.color,
-    ageMonths: listing.ageMonths,
+    colors: parseColors(listing.colors),
+    ageValue: listing.ageValue ?? 0,
+    ageUnit: listing.ageUnit ?? "months",
     sex: listing.sex,
     price: listing.price !== null ? parseFloat(listing.price) : null,
     city: listing.city,
     state: listing.state,
+    zip: listing.zip ?? null,
     listingType: listing.listingType,
     bio: listing.bio,
     photoUrl: listing.photoUrl ?? null,
@@ -33,6 +47,18 @@ function formatListing(listing: any, favoritedIds: Set<number>) {
     traits: listing.traits ?? null,
     registration: listing.registration ?? null,
     pupBackAccepted: listing.pupBackAccepted,
+    pupBackCashRequired: listing.pupBackCashRequired ?? null,
+    pupBackCashAmount: listing.pupBackCashAmount
+      ? parseFloat(listing.pupBackCashAmount)
+      : null,
+    pupBackPickOfLitter: listing.pupBackPickOfLitter ?? null,
+    pupBackTerms: listing.pupBackTerms ?? null,
+    showEmail: listing.showEmail ?? true,
+    showPhone: listing.showPhone ?? true,
+    showCity: listing.showCity ?? true,
+    showState: listing.showState ?? true,
+    showZip: listing.showZip ?? false,
+    isApproved: listing.isApproved ?? true,
     isFavorited: favoritedIds.has(listing.id),
     createdAt: listing.createdAt.toISOString(),
     updatedAt: listing.updatedAt.toISOString(),
@@ -62,9 +88,10 @@ router.get("/listings", async (req, res) => {
     listingType,
     minAge,
     maxAge,
+    ageUnit,
     minPrice,
     maxPrice,
-    color,
+    colors,
     sex,
     size,
     registration,
@@ -73,10 +100,9 @@ router.get("/listings", async (req, res) => {
     limit = 20,
   } = parsed.data;
 
-  const conditions: any[] = [];
+  const conditions: any[] = [eq(listingsTable.isApproved, true)];
   if (breed) conditions.push(ilike(listingsTable.breed, `%${breed}%`));
   if (listingType) conditions.push(eq(listingsTable.listingType, listingType));
-  if (color) conditions.push(ilike(listingsTable.color, `%${color}%`));
   if (sex) conditions.push(eq(listingsTable.sex, sex));
   if (size) conditions.push(eq(listingsTable.size, size));
   if (registration)
@@ -84,9 +110,11 @@ router.get("/listings", async (req, res) => {
   if (pupBackAccepted !== undefined)
     conditions.push(eq(listingsTable.pupBackAccepted, pupBackAccepted));
   if (minAge !== undefined)
-    conditions.push(gte(listingsTable.ageMonths, minAge));
+    conditions.push(gte(listingsTable.ageValue, minAge));
   if (maxAge !== undefined)
-    conditions.push(lte(listingsTable.ageMonths, maxAge));
+    conditions.push(lte(listingsTable.ageValue, maxAge));
+  if (ageUnit)
+    conditions.push(eq(listingsTable.ageUnit, ageUnit));
   if (minPrice !== undefined)
     conditions.push(
       gte(sql`CAST(${listingsTable.price} AS numeric)`, minPrice),
@@ -99,6 +127,16 @@ router.get("/listings", async (req, res) => {
     conditions.push(
       sql`(${ilike(listingsTable.city, `%${location}%`)} OR ${ilike(listingsTable.state, `%${location}%`)})`,
     );
+  }
+  // colors is a comma-separated filter like "Black,Merle" — match any of them
+  if (colors) {
+    const colorList = colors.split(",").map((c: string) => c.trim()).filter(Boolean);
+    if (colorList.length > 0) {
+      const colorConditions = colorList.map((c: string) =>
+        ilike(listingsTable.colors, `%${c}%`),
+      );
+      conditions.push(sql`(${colorConditions.reduce((a: any, b: any) => sql`${a} OR ${b}`)})`);
+    }
   }
 
   const offset = (page - 1) * limit;
@@ -137,6 +175,7 @@ router.get("/listings/recent", async (req, res) => {
   const rows = await db
     .select()
     .from(listingsTable)
+    .where(eq(listingsTable.isApproved, true))
     .orderBy(desc(listingsTable.createdAt))
     .limit(limit);
   const favoritedIds = await getFavoritedIds(userId);
@@ -173,7 +212,7 @@ router.post("/listings", async (req, res) => {
   }
   const parsed = CreateListingBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Invalid input" });
+    res.status(400).json({ error: "Invalid input", details: parsed.error.flatten() });
     return;
   }
   const data = parsed.data;
@@ -185,12 +224,14 @@ router.post("/listings", async (req, res) => {
       contactEmail: data.contactEmail,
       contactPhone: data.contactPhone,
       breed: data.breed,
-      color: data.color,
-      ageMonths: data.ageMonths,
+      colors: serializeColors(data.colors),
+      ageValue: data.ageValue,
+      ageUnit: data.ageUnit,
       sex: data.sex,
       price: data.price?.toString(),
       city: data.city,
       state: data.state,
+      zip: data.zip,
       listingType: data.listingType,
       bio: data.bio,
       photoUrl: data.photoUrl,
@@ -199,6 +240,16 @@ router.post("/listings", async (req, res) => {
       traits: data.traits,
       registration: data.registration,
       pupBackAccepted: data.pupBackAccepted ?? false,
+      pupBackCashRequired: data.pupBackCashRequired ?? false,
+      pupBackCashAmount: data.pupBackCashAmount?.toString(),
+      pupBackPickOfLitter: data.pupBackPickOfLitter,
+      pupBackTerms: data.pupBackTerms,
+      showEmail: data.showEmail ?? true,
+      showPhone: data.showPhone ?? true,
+      showCity: data.showCity ?? true,
+      showState: data.showState ?? true,
+      showZip: data.showZip ?? false,
+      isApproved: true,
     })
     .returning();
   res.status(201).json(formatListing(listing, new Set()));
@@ -237,28 +288,34 @@ router.patch("/listings/:id", async (req, res) => {
   const data = parsed.data;
   const updateData: any = { updatedAt: new Date() };
   if (data.breederName !== undefined) updateData.breederName = data.breederName;
-  if (data.contactEmail !== undefined)
-    updateData.contactEmail = data.contactEmail;
-  if (data.contactPhone !== undefined)
-    updateData.contactPhone = data.contactPhone;
+  if (data.contactEmail !== undefined) updateData.contactEmail = data.contactEmail;
+  if (data.contactPhone !== undefined) updateData.contactPhone = data.contactPhone;
   if (data.breed !== undefined) updateData.breed = data.breed;
-  if (data.color !== undefined) updateData.color = data.color;
-  if (data.ageMonths !== undefined) updateData.ageMonths = data.ageMonths;
+  if (data.colors !== undefined) updateData.colors = serializeColors(data.colors);
+  if (data.ageValue !== undefined) updateData.ageValue = data.ageValue;
+  if (data.ageUnit !== undefined) updateData.ageUnit = data.ageUnit;
   if (data.sex !== undefined) updateData.sex = data.sex;
   if (data.price !== undefined) updateData.price = data.price?.toString();
   if (data.city !== undefined) updateData.city = data.city;
   if (data.state !== undefined) updateData.state = data.state;
+  if (data.zip !== undefined) updateData.zip = data.zip;
   if (data.listingType !== undefined) updateData.listingType = data.listingType;
   if (data.bio !== undefined) updateData.bio = data.bio;
   if (data.photoUrl !== undefined) updateData.photoUrl = data.photoUrl;
   if (data.size !== undefined) updateData.size = data.size;
-  if (data.weightLbs !== undefined)
-    updateData.weightLbs = data.weightLbs?.toString();
+  if (data.weightLbs !== undefined) updateData.weightLbs = data.weightLbs?.toString();
   if (data.traits !== undefined) updateData.traits = data.traits;
-  if (data.registration !== undefined)
-    updateData.registration = data.registration;
-  if (data.pupBackAccepted !== undefined)
-    updateData.pupBackAccepted = data.pupBackAccepted;
+  if (data.registration !== undefined) updateData.registration = data.registration;
+  if (data.pupBackAccepted !== undefined) updateData.pupBackAccepted = data.pupBackAccepted;
+  if (data.pupBackCashRequired !== undefined) updateData.pupBackCashRequired = data.pupBackCashRequired;
+  if (data.pupBackCashAmount !== undefined) updateData.pupBackCashAmount = data.pupBackCashAmount?.toString();
+  if (data.pupBackPickOfLitter !== undefined) updateData.pupBackPickOfLitter = data.pupBackPickOfLitter;
+  if (data.pupBackTerms !== undefined) updateData.pupBackTerms = data.pupBackTerms;
+  if (data.showEmail !== undefined) updateData.showEmail = data.showEmail;
+  if (data.showPhone !== undefined) updateData.showPhone = data.showPhone;
+  if (data.showCity !== undefined) updateData.showCity = data.showCity;
+  if (data.showState !== undefined) updateData.showState = data.showState;
+  if (data.showZip !== undefined) updateData.showZip = data.showZip;
 
   const [updated] = await db
     .update(listingsTable)

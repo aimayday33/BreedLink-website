@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Dog Breeder Listings API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from 'zod';
 
@@ -86,9 +86,10 @@ export const GetListingsQueryParams = zod.object({
   "listingType": zod.coerce.string().optional(),
   "minAge": zod.coerce.number().optional(),
   "maxAge": zod.coerce.number().optional(),
+  "ageUnit": zod.coerce.string().optional(),
   "minPrice": zod.coerce.number().optional(),
   "maxPrice": zod.coerce.number().optional(),
-  "color": zod.coerce.string().optional(),
+  "colors": zod.coerce.string().optional().describe('Comma-separated list of color\/marking values to filter by'),
   "sex": zod.coerce.string().optional(),
   "size": zod.coerce.string().optional(),
   "weight": zod.coerce.string().optional(),
@@ -107,12 +108,14 @@ export const GetListingsResponse = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -121,6 +124,16 @@ export const GetListingsResponse = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -140,12 +153,14 @@ export const CreateListingBody = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().optional(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string(),
   "sex": zod.string(),
   "price": zod.number().optional(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().optional(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().optional(),
@@ -153,7 +168,16 @@ export const CreateListingBody = zod.object({
   "weightLbs": zod.number().optional(),
   "traits": zod.string().optional(),
   "registration": zod.string().optional(),
-  "pupBackAccepted": zod.boolean().optional()
+  "pupBackAccepted": zod.boolean().optional(),
+  "pupBackCashRequired": zod.boolean().optional(),
+  "pupBackCashAmount": zod.number().optional(),
+  "pupBackPickOfLitter": zod.string().optional(),
+  "pupBackTerms": zod.string().optional(),
+  "showEmail": zod.boolean().optional(),
+  "showPhone": zod.boolean().optional(),
+  "showCity": zod.boolean().optional(),
+  "showState": zod.boolean().optional(),
+  "showZip": zod.boolean().optional()
 })
 
 export const CreateListingResponse = zod.object({
@@ -163,12 +187,14 @@ export const CreateListingResponse = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -177,6 +203,16 @@ export const CreateListingResponse = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -184,7 +220,7 @@ export const CreateListingResponse = zod.object({
 
 
 /**
- * @summary Get recent listings for the feed
+ * @summary Get recent approved listings for the feed
  */
 export const getRecentListingsQueryLimitDefault = 10;
 
@@ -199,12 +235,14 @@ export const GetRecentListingsResponseItem = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -213,6 +251,16 @@ export const GetRecentListingsResponseItem = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -234,12 +282,14 @@ export const GetListingResponse = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -248,6 +298,16 @@ export const GetListingResponse = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -266,12 +326,14 @@ export const UpdateListingBody = zod.object({
   "contactEmail": zod.string().optional(),
   "contactPhone": zod.string().optional(),
   "breed": zod.string().optional(),
-  "color": zod.string().optional(),
-  "ageMonths": zod.number().optional(),
+  "colors": zod.array(zod.string()).optional(),
+  "ageValue": zod.number().optional(),
+  "ageUnit": zod.string().optional(),
   "sex": zod.string().optional(),
   "price": zod.number().optional(),
   "city": zod.string().optional(),
   "state": zod.string().optional(),
+  "zip": zod.string().optional(),
   "listingType": zod.string().optional(),
   "bio": zod.string().optional(),
   "photoUrl": zod.string().optional(),
@@ -279,7 +341,16 @@ export const UpdateListingBody = zod.object({
   "weightLbs": zod.number().optional(),
   "traits": zod.string().optional(),
   "registration": zod.string().optional(),
-  "pupBackAccepted": zod.boolean().optional()
+  "pupBackAccepted": zod.boolean().optional(),
+  "pupBackCashRequired": zod.boolean().optional(),
+  "pupBackCashAmount": zod.number().optional(),
+  "pupBackPickOfLitter": zod.string().optional(),
+  "pupBackTerms": zod.string().optional(),
+  "showEmail": zod.boolean().optional(),
+  "showPhone": zod.boolean().optional(),
+  "showCity": zod.boolean().optional(),
+  "showState": zod.boolean().optional(),
+  "showZip": zod.boolean().optional()
 })
 
 export const UpdateListingResponse = zod.object({
@@ -289,12 +360,14 @@ export const UpdateListingResponse = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -303,6 +376,16 @@ export const UpdateListingResponse = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -360,12 +443,14 @@ export const GetFavoritesResponseItem = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -374,6 +459,16 @@ export const GetFavoritesResponseItem = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
@@ -395,12 +490,14 @@ export const GetUserListingsResponseItem = zod.object({
   "contactEmail": zod.string(),
   "contactPhone": zod.string().nullish(),
   "breed": zod.string(),
-  "color": zod.string(),
-  "ageMonths": zod.number(),
+  "colors": zod.array(zod.string()).describe('Selected color\/marking options'),
+  "ageValue": zod.number(),
+  "ageUnit": zod.string().describe('weeks | months | years'),
   "sex": zod.string(),
   "price": zod.number().nullish(),
   "city": zod.string(),
   "state": zod.string(),
+  "zip": zod.string().nullish(),
   "listingType": zod.string(),
   "bio": zod.string(),
   "photoUrl": zod.string().nullish(),
@@ -409,10 +506,140 @@ export const GetUserListingsResponseItem = zod.object({
   "traits": zod.string().nullish(),
   "registration": zod.string().nullish(),
   "pupBackAccepted": zod.boolean(),
+  "pupBackCashRequired": zod.boolean().nullish(),
+  "pupBackCashAmount": zod.number().nullish(),
+  "pupBackPickOfLitter": zod.string().nullish(),
+  "pupBackTerms": zod.string().nullish(),
+  "showEmail": zod.boolean(),
+  "showPhone": zod.boolean(),
+  "showCity": zod.boolean(),
+  "showState": zod.boolean(),
+  "showZip": zod.boolean(),
+  "isApproved": zod.boolean(),
   "isFavorited": zod.boolean(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
 export const GetUserListingsResponse = zod.array(GetUserListingsResponseItem)
+
+
+/**
+ * @summary Send a message to another user
+ */
+export const SendMessageBody = zod.object({
+  "toUserId": zod.number(),
+  "listingId": zod.number().optional(),
+  "body": zod.string()
+})
+
+export const SendMessageResponse = zod.object({
+  "id": zod.number(),
+  "fromUserId": zod.number(),
+  "toUserId": zod.number(),
+  "listingId": zod.number().nullish(),
+  "body": zod.string(),
+  "readAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get conversation list (inbox)
+ */
+export const GetInboxResponseItem = zod.object({
+  "otherUserId": zod.number(),
+  "otherUsername": zod.string(),
+  "lastMessage": zod.string(),
+  "lastMessageAt": zod.string(),
+  "unreadCount": zod.number(),
+  "listingId": zod.number().nullish(),
+  "listingBreed": zod.string().nullish()
+})
+export const GetInboxResponse = zod.array(GetInboxResponseItem)
+
+
+/**
+ * @summary Get total unread message count for current user
+ */
+export const GetUnreadCountResponse = zod.object({
+  "count": zod.number()
+})
+
+
+/**
+ * @summary Get all messages in a conversation with a specific user
+ */
+export const GetConversationParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const GetConversationResponseItem = zod.object({
+  "id": zod.number(),
+  "fromUserId": zod.number(),
+  "toUserId": zod.number(),
+  "listingId": zod.number().nullish(),
+  "body": zod.string(),
+  "readAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetConversationResponse = zod.array(GetConversationResponseItem)
+
+
+/**
+ * @summary Mark a message as read
+ */
+export const MarkMessageReadParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const MarkMessageReadResponse = zod.object({
+  "id": zod.number(),
+  "fromUserId": zod.number(),
+  "toUserId": zod.number(),
+  "listingId": zod.number().nullish(),
+  "body": zod.string(),
+  "readAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+
+
+
+
+
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string().min(1),
+  "size": zod.number().min(1),
+  "contentType": zod.string().min(1)
+})
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string(),
+  "objectPath": zod.string()
+})
+
+
+/**
+ * @summary Serve a public asset
+ */
+export const GetPublicObjectParams = zod.object({
+  "filePath": zod.coerce.string()
+})
+
+export const GetPublicObjectResponse = zod.unknown()
+
+
+/**
+ * @summary Serve an uploaded object
+ */
+export const GetStorageObjectParams = zod.object({
+  "objectPath": zod.coerce.string()
+})
+
+export const GetStorageObjectResponse = zod.unknown()
 
 

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Dog Breeder Listings API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -19,6 +19,10 @@ export interface MessageResponse {
 
 export interface FavoriteStatus {
   favorited: boolean;
+}
+
+export interface UnreadCount {
+  count: number;
 }
 
 export interface AuthUser {
@@ -49,13 +53,18 @@ export interface Listing {
   /** @nullable */
   contactPhone?: string | null;
   breed: string;
-  color: string;
-  ageMonths: number;
+  /** Selected color/marking options */
+  colors: string[];
+  ageValue: number;
+  /** weeks | months | years */
+  ageUnit: string;
   sex: string;
   /** @nullable */
   price?: number | null;
   city: string;
   state: string;
+  /** @nullable */
+  zip?: string | null;
   listingType: string;
   bio: string;
   /** @nullable */
@@ -69,6 +78,20 @@ export interface Listing {
   /** @nullable */
   registration?: string | null;
   pupBackAccepted: boolean;
+  /** @nullable */
+  pupBackCashRequired?: boolean | null;
+  /** @nullable */
+  pupBackCashAmount?: number | null;
+  /** @nullable */
+  pupBackPickOfLitter?: string | null;
+  /** @nullable */
+  pupBackTerms?: string | null;
+  showEmail: boolean;
+  showPhone: boolean;
+  showCity: boolean;
+  showState: boolean;
+  showZip: boolean;
+  isApproved: boolean;
   isFavorited: boolean;
   createdAt: string;
   updatedAt: string;
@@ -79,12 +102,14 @@ export interface ListingInput {
   contactEmail: string;
   contactPhone?: string;
   breed: string;
-  color: string;
-  ageMonths: number;
+  colors: string[];
+  ageValue: number;
+  ageUnit: string;
   sex: string;
   price?: number;
   city: string;
   state: string;
+  zip?: string;
   listingType: string;
   bio: string;
   photoUrl?: string;
@@ -93,6 +118,15 @@ export interface ListingInput {
   traits?: string;
   registration?: string;
   pupBackAccepted?: boolean;
+  pupBackCashRequired?: boolean;
+  pupBackCashAmount?: number;
+  pupBackPickOfLitter?: string;
+  pupBackTerms?: string;
+  showEmail?: boolean;
+  showPhone?: boolean;
+  showCity?: boolean;
+  showState?: boolean;
+  showZip?: boolean;
 }
 
 export interface ListingUpdate {
@@ -100,12 +134,14 @@ export interface ListingUpdate {
   contactEmail?: string;
   contactPhone?: string;
   breed?: string;
-  color?: string;
-  ageMonths?: number;
+  colors?: string[];
+  ageValue?: number;
+  ageUnit?: string;
   sex?: string;
   price?: number;
   city?: string;
   state?: string;
+  zip?: string;
   listingType?: string;
   bio?: string;
   photoUrl?: string;
@@ -114,6 +150,15 @@ export interface ListingUpdate {
   traits?: string;
   registration?: string;
   pupBackAccepted?: boolean;
+  pupBackCashRequired?: boolean;
+  pupBackCashAmount?: number;
+  pupBackPickOfLitter?: string;
+  pupBackTerms?: string;
+  showEmail?: boolean;
+  showPhone?: boolean;
+  showCity?: boolean;
+  showState?: boolean;
+  showZip?: boolean;
 }
 
 export interface ListingsPage {
@@ -129,15 +174,63 @@ export interface ReportInput {
   details?: string;
 }
 
+export interface Message {
+  id: number;
+  fromUserId: number;
+  toUserId: number;
+  /** @nullable */
+  listingId?: number | null;
+  body: string;
+  /** @nullable */
+  readAt?: string | null;
+  createdAt: string;
+}
+
+export interface ConversationSummary {
+  otherUserId: number;
+  otherUsername: string;
+  lastMessage: string;
+  lastMessageAt: string;
+  unreadCount: number;
+  /** @nullable */
+  listingId?: number | null;
+  /** @nullable */
+  listingBreed?: string | null;
+}
+
+export interface SendMessageInput {
+  toUserId: number;
+  listingId?: number;
+  body: string;
+}
+
+export interface UploadUrlRequest {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 1 */
+  size: number;
+  /** @minLength 1 */
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
 export type GetListingsParams = {
 breed?: string;
 location?: string;
 listingType?: string;
 minAge?: number;
 maxAge?: number;
+ageUnit?: string;
 minPrice?: number;
 maxPrice?: number;
-color?: string;
+/**
+ * Comma-separated list of color/marking values to filter by
+ */
+colors?: string;
 sex?: string;
 size?: string;
 weight?: string;

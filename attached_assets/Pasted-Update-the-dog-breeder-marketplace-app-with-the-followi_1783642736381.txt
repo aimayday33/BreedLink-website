@@ -1,0 +1,176 @@
+Update the dog breeder marketplace app with the following changes.
+Listing age options
+The listing form should not only use one plain age field.
+Update age so the breeder can enter:
+Age number
+Age unit
+Age unit options:
+Weeks
+Months
+Years
+Listings should display age like:
+8 weeks old
+6 months old
+2 years old
+Search filters should allow buyers to filter by age unit and age range.
+Color options
+Update the Color field so it is not just plain text.
+Use selectable color/marking options where users can select all that apply.
+Color/marking options should include:
+Black
+White
+Blue
+Lilac
+Chocolate
+Fawn
+Red
+Cream
+Brindle
+Merle
+Tri
+Pied
+Multi-color
+Tan points
+Black mask
+Other
+Allow multiple selections because a dog may be tri, merle, multi-color, etc.
+Photo upload
+Do not use a photo URL field as the main photo system.
+Replace “Photo URL” with an actual image upload area labeled:
+Insert photo here
+The listing form should allow the breeder to upload photos directly.
+The app should show uploaded images on:
+Home feed cards
+Search result cards
+Listing detail pages
+Breeder profile pages if applicable
+Contact and location privacy controls
+Add options for breeders/sellers to show or hide specific contact and location details.
+Each breeder/listing should include privacy toggle options:
+Show email publicly?
+Show phone publicly?
+Show city publicly?
+Show state publicly?
+Show ZIP code publicly?
+If a contact detail is hidden, do not show it on public listing cards or public profile pages.
+Even if email or phone is hidden, buyers should still be able to contact the breeder through the in-app message button.
+Pup back updates
+Fix the Pup Back Accepted option so it works properly.
+If “Pup Back Accepted?” is selected, show additional required fields:
+Is cash also required with the pup back?
+Cash amount required
+Which pick of the litter is required?
+Pup back terms/details
+Pick of litter options:
+1st pick
+2nd pick
+3rd pick
+Breeder’s choice
+Seller’s choice
+Negotiable
+Other
+The listing detail page should clearly display pup back terms if pup back is accepted.
+If pup back is not accepted, hide those extra pup back questions.
+Home feed behavior
+The Home page should act like a social feed.
+The Home page should show:
+Relevant postings
+Recent postings
+Approved listings only
+Users should be able to vertically scroll through dog listing cards from newest/relevant listings.
+Do not make the Home page look like a spreadsheet or table.
+Each Home feed card should show:
+Uploaded photo
+Breed
+Color/markings
+Age
+Sex
+Price
+City/state if allowed by privacy settings
+Listing type
+Breeder/kennel name
+Like button
+Message button
+Save button
+Report button
+Search behavior
+The Search page should not show random listings by default after a user searches.
+The Search page should show specific results based on the filters or keywords the user enters.
+Search should filter by:
+Breed
+Listing type
+Puppy for sale
+Adult dog for sale
+Stud service
+Female for breeding
+Pair for sale
+Color/markings
+Age
+Age unit
+Size
+Weight
+Registration
+Price
+Location
+Pup back accepted
+Health records available
+Vaccinated
+DNA tested
+Traits
+Search results should appear as cards, not spreadsheet rows.
+Like button on feed cards
+Allow users to like a post directly from the Home feed card without having to open the full listing.
+The like button should be visible on every listing card.
+When a user taps like, save the like to that user’s account.
+The app should show whether the current user has already liked a listing.
+Messaging button on profiles and listings
+Add a Message button to:
+Listing cards
+Listing detail pages
+Breeder profile pages
+Buyers should be able to message breeders/sellers inside the app.
+Inbox and message notifications
+Create an inbox system.
+Each user should have:
+Inbox
+Sent messages or conversations
+Unread message count
+Message notifications
+The bottom navigation should include or lead to:
+Home
+Search
+Add Listing
+Likes/Favorites
+Inbox
+Profile
+When a user receives a new message, show a notification badge or unread count on the Inbox tab.
+Breeder profile messaging
+On every breeder profile page, add:
+Message Breeder button
+View listings by this breeder
+Verification badge if available
+Contact details only if the breeder chose to show them publicly
+Keep approval and scam controls
+Do not remove the approval system.
+Only approved listings should appear publicly.
+Only approved breeders should appear publicly.
+Keep scam-prevention fields:
+Duplicate Check Status
+Photo Verification Status
+Scam Risk Score
+Report Listing button
+Admin review dashboard
+Public design
+Make the public app mobile-first and feed-based.
+Do not show public users a spreadsheet/table view.
+Public users should see:
+Home feed
+Listing cards
+Search filters
+Listing detail pages
+Breeder profiles
+Message buttons
+Like buttons
+Inbox
+Admin pages can be more structured, but buyer and breeder pages should look like a modern marketplace/social feed.
+

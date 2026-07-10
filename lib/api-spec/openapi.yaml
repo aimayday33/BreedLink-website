@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Dog Breeder Listings API
 servers:
   - url: /api
@@ -18,6 +18,10 @@ tags:
     description: Favorite listings
   - name: reports
     description: Report listings
+  - name: messages
+    description: In-app messaging
+  - name: Storage
+    description: Object storage upload and serving endpoints.
 
 paths:
   /healthz:
@@ -141,6 +145,10 @@ paths:
           in: query
           schema:
             type: number
+        - name: ageUnit
+          in: query
+          schema:
+            type: string
         - name: minPrice
           in: query
           schema:
@@ -149,8 +157,9 @@ paths:
           in: query
           schema:
             type: number
-        - name: color
+        - name: colors
           in: query
+          description: Comma-separated list of color/marking values to filter by
           schema:
             type: string
         - name: sex
@@ -223,7 +232,7 @@ paths:
     get:
       operationId: getRecentListings
       tags: [listings]
-      summary: Get recent listings for the feed
+      summary: Get recent approved listings for the feed
       parameters:
         - name: limit
           in: query
@@ -423,6 +432,206 @@ paths:
                 items:
                   $ref: "#/components/schemas/Listing"
 
+  /messages:
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message to another user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /messages/inbox:
+    get:
+      operationId: getInbox
+      tags: [messages]
+      summary: Get conversation list (inbox)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConversationSummary"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /messages/unread-count:
+    get:
+      operationId: getUnreadCount
+      tags: [messages]
+      summary: Get total unread message count for current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnreadCount"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /messages/conversation/{userId}:
+    get:
+      operationId: getConversation
+      tags: [messages]
+      summary: Get all messages in a conversation with a specific user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /messages/{id}/read:
+    patch:
+      operationId: markMessageRead
+      tags: [messages]
+      summary: Mark a message as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an uploaded object
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   schemas:
     HealthStatus:
@@ -456,6 +665,14 @@ components:
           type: boolean
       required:
         - favorited
+
+    UnreadCount:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+        - count
 
     AuthUser:
       type: object
@@ -516,10 +733,16 @@ components:
           type: ["string", "null"]
         breed:
           type: string
-        color:
-          type: string
-        ageMonths:
+        colors:
+          type: array
+          items:
+            type: string
+          description: Selected color/marking options
+        ageValue:
           type: integer
+        ageUnit:
+          type: string
+          description: "weeks | months | years"
         sex:
           type: string
         price:
@@ -528,6 +751,8 @@ components:
           type: string
         state:
           type: string
+        zip:
+          type: ["string", "null"]
         listingType:
           type: string
         bio:
@@ -544,6 +769,26 @@ components:
           type: ["string", "null"]
         pupBackAccepted:
           type: boolean
+        pupBackCashRequired:
+          type: ["boolean", "null"]
+        pupBackCashAmount:
+          type: ["number", "null"]
+        pupBackPickOfLitter:
+          type: ["string", "null"]
+        pupBackTerms:
+          type: ["string", "null"]
+        showEmail:
+          type: boolean
+        showPhone:
+          type: boolean
+        showCity:
+          type: boolean
+        showState:
+          type: boolean
+        showZip:
+          type: boolean
+        isApproved:
+          type: boolean
         isFavorited:
           type: boolean
         createdAt:
@@ -556,14 +801,21 @@ components:
         - breederName
         - contactEmail
         - breed
-        - color
-        - ageMonths
+        - colors
+        - ageValue
+        - ageUnit
         - sex
         - city
         - state
         - listingType
         - bio
         - pupBackAccepted
+        - showEmail
+        - showPhone
+        - showCity
+        - showState
+        - showZip
+        - isApproved
         - isFavorited
         - createdAt
         - updatedAt
@@ -579,10 +831,14 @@ components:
           type: string
         breed:
           type: string
-        color:
-          type: string
-        ageMonths:
+        colors:
+          type: array
+          items:
+            type: string
+        ageValue:
           type: integer
+        ageUnit:
+          type: string
         sex:
           type: string
         price:
@@ -590,6 +846,8 @@ components:
         city:
           type: string
         state:
+          type: string
+        zip:
           type: string
         listingType:
           type: string
@@ -607,12 +865,31 @@ components:
           type: string
         pupBackAccepted:
           type: boolean
+        pupBackCashRequired:
+          type: boolean
+        pupBackCashAmount:
+          type: number
+        pupBackPickOfLitter:
+          type: string
+        pupBackTerms:
+          type: string
+        showEmail:
+          type: boolean
+        showPhone:
+          type: boolean
+        showCity:
+          type: boolean
+        showState:
+          type: boolean
+        showZip:
+          type: boolean
       required:
         - breederName
         - contactEmail
         - breed
-        - color
-        - ageMonths
+        - colors
+        - ageValue
+        - ageUnit
         - sex
         - city
         - state
@@ -630,10 +907,14 @@ components:
           type: string
         breed:
           type: string
-        color:
-          type: string
-        ageMonths:
+        colors:
+          type: array
+          items:
+            type: string
+        ageValue:
           type: integer
+        ageUnit:
+          type: string
         sex:
           type: string
         price:
@@ -641,6 +922,8 @@ components:
         city:
           type: string
         state:
+          type: string
+        zip:
           type: string
         listingType:
           type: string
@@ -657,6 +940,24 @@ components:
         registration:
           type: string
         pupBackAccepted:
+          type: boolean
+        pupBackCashRequired:
+          type: boolean
+        pupBackCashAmount:
+          type: number
+        pupBackPickOfLitter:
+          type: string
+        pupBackTerms:
+          type: string
+        showEmail:
+          type: boolean
+        showPhone:
+          type: boolean
+        showCity:
+          type: boolean
+        showState:
+          type: boolean
+        showZip:
           type: boolean
 
     ListingsPage:
@@ -690,3 +991,87 @@ components:
           type: string
       required:
         - reason
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        fromUserId:
+          type: integer
+        toUserId:
+          type: integer
+        listingId:
+          type: ["integer", "null"]
+        body:
+          type: string
+        readAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - fromUserId
+        - toUserId
+        - body
+        - createdAt
+
+    ConversationSummary:
+      type: object
+      properties:
+        otherUserId:
+          type: integer
+        otherUsername:
+          type: string
+        lastMessage:
+          type: string
+        lastMessageAt:
+          type: string
+        unreadCount:
+          type: integer
+        listingId:
+          type: ["integer", "null"]
+        listingBreed:
+          type: ["string", "null"]
+      required:
+        - otherUserId
+        - otherUsername
+        - lastMessage
+        - lastMessageAt
+        - unreadCount
+
+    SendMessageInput:
+      type: object
+      properties:
+        toUserId:
+          type: integer
+        listingId:
+          type: integer
+        body:
+          type: string
+      required:
+        - toUserId
+        - body
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string

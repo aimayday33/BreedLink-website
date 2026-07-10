@@ -1,13 +1,7 @@
-export function formatAge(months: number): string {
-  if (months < 12) {
-    return `${months} month${months === 1 ? '' : 's'}`;
-  }
-  const years = Math.floor(months / 12);
-  const remainingMonths = months % 12;
-  if (remainingMonths === 0) {
-    return `${years} year${years === 1 ? '' : 's'}`;
-  }
-  return `${years} yr${years === 1 ? '' : 's'} ${remainingMonths} mo${remainingMonths === 1 ? '' : 's'}`;
+export function formatAge(ageValue: number, ageUnit: string = "months"): string {
+  const unit = ageUnit || "months";
+  if (ageValue === 1) return `1 ${unit.replace(/s$/, "")} old`;
+  return `${ageValue} ${unit} old`;
 }
 
 export function getListingTypeColor(type: string): string {
@@ -30,7 +24,6 @@ export function getListingTypeColor(type: string): string {
 }
 
 export function getDogPlaceholderGradient(breed: string): string {
-  // Simple deterministic hash to pick a gradient
   let hash = 0;
   for (let i = 0; i < breed.length; i++) {
     hash = breed.charCodeAt(i) + ((hash << 5) - hash);
@@ -39,3 +32,13 @@ export function getDogPlaceholderGradient(breed: string): string {
   const hue2 = (hue1 + 40) % 360;
   return `linear-gradient(135deg, hsl(${hue1}, 40%, 80%), hsl(${hue2}, 50%, 70%))`;
 }
+
+export const COLOR_OPTIONS = [
+  "Black", "White", "Blue", "Lilac", "Chocolate", "Fawn", "Red", "Cream",
+  "Brindle", "Merle", "Tri", "Pied", "Multi-color", "Tan points", "Black mask", "Other",
+] as const;
+
+export const PUP_BACK_PICK_OPTIONS = [
+  "1st pick", "2nd pick", "3rd pick", "Breeder's choice", "Seller's choice",
+  "Negotiable", "Other",
+] as const;

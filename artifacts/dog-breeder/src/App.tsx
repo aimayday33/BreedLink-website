@@ -12,6 +12,8 @@ import Profile from '@/pages/profile';
 import Login from '@/pages/login';
 import Signup from '@/pages/signup';
 import ListingDetail from '@/pages/listing-detail';
+import Inbox from '@/pages/inbox';
+import Conversation from '@/pages/conversation';
 
 const queryClient = new QueryClient();
 
@@ -22,6 +24,8 @@ function Router() {
       <Route path="/search" component={Search} />
       <Route path="/add" component={AddListing} />
       <Route path="/favorites" component={Favorites} />
+      <Route path="/inbox" component={Inbox} />
+      <Route path="/inbox/:userId" component={Conversation} />
       <Route path="/profile" component={Profile} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />

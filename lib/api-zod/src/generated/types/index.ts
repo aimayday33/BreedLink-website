@@ -3,10 +3,11 @@
  * Do not edit manually.
  * Api
  * Dog Breeder Listings API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from './authUser';
+export * from './conversationSummary';
 export * from './errorResponse';
 export * from './favoriteStatus';
 export * from './getListingsParams';
@@ -17,6 +18,11 @@ export * from './listingInput';
 export * from './listingsPage';
 export * from './listingUpdate';
 export * from './loginInput';
+export * from './message';
 export * from './messageResponse';
 export * from './reportInput';
+export * from './sendMessageInput';
 export * from './signupInput';
+export * from './unreadCount';
+export * from './uploadUrlRequest';
+export * from './uploadUrlResponse';
