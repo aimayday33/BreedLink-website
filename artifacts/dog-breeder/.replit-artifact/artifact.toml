@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Dog Breeder Listings"
+version = "1.0.0"
+id = "artifacts/dog-breeder"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21152
+
+[services.development]
+run = "pnpm --filter @workspace/dog-breeder run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dog-breeder", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dog-breeder/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21152"
+BASE_PATH = "/"

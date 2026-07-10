@@ -1,6 +1,6 @@
-# [Project name]
+# PawList — Dog Breeder Listings
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A mobile-first dog breeder marketplace with a TikTok-style vertical scrolling feed where breeders list dogs and buyers discover them.
 
 ## Run & Operate
 
@@ -22,15 +22,29 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Frontend: `artifacts/dog-breeder/src/` — React + Vite, wouter routing, TanStack Query
+- API routes: `artifacts/api-server/src/routes/auth.ts`, `listings.ts`
+- DB schema: `lib/db/src/schema/` — users, listings, favorites, reports, sessions
+- OpenAPI spec: `lib/api-spec/openapi.yaml`
+- Generated hooks: `lib/api-client-react/src/generated/`
+- Theme/CSS: `artifacts/dog-breeder/src/index.css` (Fraunces + Outfit fonts, earthy palette)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Session auth via express-session + connect-pg-simple (sessions stored in PostgreSQL)
+- Session is regenerated on login/signup to prevent session fixation
+- Listing price stored as numeric in DB, returned as number via formatListing helper
+- isFavorited computed per-request by querying favorites table against session userId
+- Bottom nav with raised center Add (+) button; auth-gated routes redirect to /login
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Home: TikTok-style vertical snap-scroll feed of dog listing cards with photo, breed, type badge, location, price, heart/share/info buttons
+- Search: Filter by breed, location, age, listing type, sex, size, weight, color, price range, registration, pup-back-accepted
+- Add Listing: Full form for all listing fields (requires auth)
+- Listing Detail: Full card with contact info and Report button
+- Favorites: Grid of saved listings
+- Profile: User info + their listings + logout
 
 ## User preferences
 
